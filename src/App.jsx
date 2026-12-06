@@ -71,7 +71,7 @@ function Help({onClose}){
         <li><b>Cards flip together.</b> The rarer your answer, the more it scores.</li>
       </ol>
       <div className="tiers">
-        {['C','F','R','L'].map(k=><div key={k} className={'tier t-'+k}><span>{NM[k]}</span><b>{PT[k]}</b></div>)}
+        {['C','F','R','O','L'].map(k=><div key={k} className={'tier t-'+k}><span>{NM[k]}</span><b>{PT[k]}</b></div>)}
       </div>
       <p className="modal-note">Nobody else gave your answer? <b>+{UB} bonus.</b> Matching someone gets you the base points only.</p>
       <p className="modal-note">Play with friends: create a table, send the invite link, and the host starts the game.</p>
@@ -84,7 +84,7 @@ const getStats=()=>{try{return JSON.parse(localStorage.getItem('stats'))||{}}cat
 const CATS=[...new Set(BANK.map(b=>b.c))]
 const MOTES=Array.from({length:16},(_,i)=>({l:(i*37+11)%100,d:14+(i*7)%16,s:.6+(i%5)*.25,x:-(i*3)%14}))
 
-const FAN=[['C','Spaghetti'],['F','Farfalle'],['R','Orecchiette'],['L','Lorighittas']]
+const FAN=[['C','Spaghetti'],['F','Farfalle'],['R','Orecchiette'],['O','Fregola'],['L','Lorighittas']]
 
 export default function App(){
   const [nick,setNick]=useState(()=>{try{return localStorage.getItem('nick')||''}catch{return ''}})
@@ -164,7 +164,9 @@ export default function App(){
       setIntro({r:rr,c:pr.c,last:rr===Nv-1});setTimeout(()=>setIntro(null),1600)
       g.bots.forEach(b=>{
         b.p.lk=null
-        const x=Math.random(),tier=x<.5?'C':x<.75?'F':x<.92?'R':'L',arr=Object.values(pr.ix).filter(e=>e.t===tier)
+        const x=Math.random(),tier=x<.45?'C':x<.68?'F':x<.84?'R':x<.95?'O':'L'
+        let arr=Object.values(pr.ix).filter(e=>e.t===tier)
+        if(!arr.length)arr=Object.values(pr.ix)
         b.pick=arr[Math.floor(Math.random()*arr.length)]
         setTimeout(()=>{if(g.cur===cur)b.p.lk=k},2000+Math.random()*Math.max(4000,(Qv-8)*1000))
       })
@@ -198,8 +200,9 @@ export default function App(){
     rows.forEach((o,i)=>setTimeout(()=>{
       const a=o.rv&&o.rv.a,t=a&&NM[o.rv.t]
       if(a)sfx.flip(o.rv.t)
-      if(a&&o.x.me&&(t==='Rare'||t==='Legendary'))buzz(t==='Legendary'?[40,30,40,30,90]:[30,20,30])
+      if(a&&o.x.me&&(t==='Rare'||t==='Obscure'||t==='Legendary'))buzz(t==='Legendary'?[40,30,40,30,90]:t==='Obscure'?[35,25,35]:[30,20,30])
       if(t==='Legendary'){if(o.x.me){banner('Legendary!');shake();confetti(80)}else banner((o.x.p.n||'Someone')+' found a Legendary',1)}
+      else if(t==='Obscure'&&o.x.me){banner('Obscure find!',1);sfx.rare()}
       else if(t==='Rare'&&o.x.me){banner('Rare find!',1);sfx.rare()}
     },i*450+250))
   }
@@ -211,6 +214,7 @@ export default function App(){
       s.games=(s.games||0)+1;s.wins=(s.wins||0)+(top&&top.me?1:0)
       s.best=Math.max(s.best||0,me.p.sc||0)
       s.rares=(s.rares||0)+mine.filter(e=>e.t==='R').length
+      s.obscure=(s.obscure||0)+mine.filter(e=>e.t==='O').length
       s.legs=(s.legs||0)+mine.filter(e=>e.t==='L').length
       localStorage.setItem('stats',JSON.stringify(s))
     }catch{}
@@ -298,7 +302,7 @@ export default function App(){
 
           <div className="fan-wrap">
             <div className="fan-caption">Prompt: <b>Name a pasta shape</b></div>
-            <div className="fan" role="img" aria-label="Four example answer cards: Spaghetti is common for 10 points, Farfalle familiar for 25, Orecchiette rare for 70, Lorighittas legendary for 100.">
+            <div className="fan" role="img" aria-label="Five example answer cards: Spaghetti is common for 10 points, Farfalle familiar for 25, Orecchiette rare for 70, Fregola obscure for 80, Lorighittas legendary for 100.">
               {FAN.map(([k,a],i)=><div key={k} className={'rcard t-'+k} style={{'--i':i}}>
                 <div className="rc-top"><span>{NM[k]}</span><Icon name={k==='L'?'crown':k==='R'?'spark':'check'}/></div>
                 <div className="rc-answer">{a}</div>
@@ -342,7 +346,7 @@ export default function App(){
               <div><b>{s.games}</b><span>Games</span></div>
               <div><b>{s.wins||0}</b><span>Wins</span></div>
               <div><b>{s.best||0}</b><span>Best score</span></div>
-              <div><b>{(s.rares||0)+(s.legs||0)}</b><span>Rare finds</span></div>
+              <div><b>{(s.rares||0)+(s.obscure||0)+(s.legs||0)}</b><span>Rare finds</span></div>
             </div>
           </div>:null})()}
         </aside>
@@ -455,7 +459,7 @@ export default function App(){
             const tn=rv&&NM[rv.t]
             return <div key={x?x.id:'e'+i}>
               {x&&(ok||rv)&&<div className={'pc'+(flipped?' flipped':'')} data-t={rv?rv.t:''} style={{left:50+30*cs+'%',top:50+29*sn+'%','--d':Math.max(ri,0)*450+'ms','--rot':(i%2?1:-1)*(3+i)+'deg'}}>
-                {flipped&&(rv.t==='R'||rv.t==='L')&&<div className="burst" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>}
+                {flipped&&(rv.t==='R'||rv.t==='O'||rv.t==='L')&&<div className="burst" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>}
                 <div className="pc-in">
                   <div className="pc-back"><Icon name="spark"/></div>
                   <div className={'pc-face t-'+(rv?rv.t:'C')}><small>{tn}</small><b>{rv?rv.a:''}</b></div>
