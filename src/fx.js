@@ -22,10 +22,10 @@ export const sfx={
   lock(){tone(300,.09,'square',.05,0,-120);tone(520,.1,'triangle',.07,.07)},
   deal(){tone(220,.05,'triangle',.05,0,200)},
   flip(tier){
-    const base={C:392,F:494,R:659,L:880}[tier]||392
+    const base={C:392,F:494,R:659,O:740,L:880}[tier]||392
     tone(base,.1,'triangle',.07)
-    if(tier==='F'||tier==='R'||tier==='L')tone(base*1.5,.14,'triangle',.06,.08)
-    if(tier==='R'||tier==='L')tone(base*2,.2,'sine',.06,.16)
+    if(tier==='F'||tier==='R'||tier==='O'||tier==='L')tone(base*1.5,.14,'triangle',.06,.08)
+    if(tier==='R'||tier==='O'||tier==='L')tone(base*2,.2,'sine',.06,.16)
   },
   legendary(){[523,659,784,1046,1319].forEach((f,i)=>tone(f,.4,'triangle',.08,i*.08));tone(130,.8,'sawtooth',.04,0,-40)},
   win(){[392,523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.08,i*.12))},
