@@ -17,6 +17,7 @@
   --C:#a5b0c6; --C2:#5e6a86;
   --F:#4fd391; --F2:#1c7f5a;
   --R:#62b0ff; --R2:#2a5fc4;
+  --O:#b58cff; --O2:#7048bd;
   --L:#ffcb4a; --L2:#d4741a;
 
   --display:'Fredoka Variable','Fredoka',system-ui,sans-serif;
@@ -40,6 +41,7 @@ svg{display:block}
 .t-C,[data-t=C]{--tc:var(--C);--tc2:var(--C2)}
 .t-F,[data-t=F]{--tc:var(--F);--tc2:var(--F2)}
 .t-R,[data-t=R]{--tc:var(--R);--tc2:var(--R2)}
+.t-O,[data-t=O]{--tc:var(--O);--tc2:var(--O2)}
 .t-L,[data-t=L]{--tc:var(--L);--tc2:var(--L2)}
 
 /* ───── room light: follows the pointer, a little ───── */
@@ -590,7 +592,7 @@ body.shake{animation:shake .6s}
 @media (max-width:720px){.prompt{background:none;box-shadow:none;padding:0;border-radius:0}}
 
 /* ═════════════ Rare reveal: a blue pulse, sparks and a small pop ═════════════ */
-.pc[data-t=R].flipped .pc-in,.pc[data-t=L].flipped .pc-in{animation:rarepop .7s var(--ease) calc(var(--d,0ms) + 420ms) both}
+.pc[data-t=R].flipped .pc-in,.pc[data-t=O].flipped .pc-in,.pc[data-t=L].flipped .pc-in{animation:rarepop .7s var(--ease) calc(var(--d,0ms) + 420ms) both}
 @keyframes rarepop{0%{scale:1}40%{scale:1.28}70%{scale:.96}100%{scale:1}}
 .burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:-1}
 .burst::before,.burst::after{
@@ -642,7 +644,7 @@ body.shake{animation:shake .6s}
 .steps{margin:0 0 18px;padding-left:1.3rem;display:grid;gap:10px}
 .steps li::marker{color:var(--brass);font-weight:700}
 .steps b{color:var(--cream)}
-.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
 .tier{padding:10px 6px;border-radius:14px;text-align:center;color:#10091f;background:linear-gradient(160deg,var(--tc),var(--tc2))}
 .tier span{display:block;font-size:.72rem;font-weight:700}
 .tier b{font-family:var(--display);font-size:1.6rem;line-height:1.15}
