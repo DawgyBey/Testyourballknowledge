@@ -1,0 +1,4 @@
+// Rarity effects: banner, screen shake, confetti.
+export function banner(text,rare){const b=document.createElement('div');b.id='banner';if(rare)b.className='r';b.textContent=text;document.body.append(b);setTimeout(()=>b.remove(),1800)}
+export function shake(){document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600)}
+export function confetti(n){const cs=['#ffcc33','#3ee08a','#c084fc','#3ecfff','#ff5d6c'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];document.body.append(d);d.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${innerHeight+40}px) rotate(${Math.random()*720}deg)`,opacity:.3}],{duration:1500+Math.random()*1500,easing:'ease-in'}).onfinish=()=>d.remove()}}
